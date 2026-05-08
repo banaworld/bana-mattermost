@@ -1,0 +1,24 @@
+version: "3"
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=bn_admin
+      - POSTGRES_PASSWORD=bana_password_2026
+      - POSTGRES_DB=mattermost
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bn_admin -d mattermost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mattermost:
+    image: mattermost/mattermost-team-edition:latest
+    restart: always
+    environment:
+      - MM_SQLSETTINGS_DRIVERNAME=postgres
+      - MM_SQLSETTINGS_DATASOURCE=postgres://bn_admin:bana_password_2026@db:5432/mattermost?sslmode=disable
+      - MM_SERVICESETTINGS_SITEURL=https://${RAILWAY_PUBLIC_DOMAIN}
+    depends_on:
+      db:
+        condition: service_healthy
